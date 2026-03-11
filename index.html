@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>REGISTER // SYS</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg:       #090b0f;
+    --surface:  #0e1117;
+    --border:   #1e2530;
+    --green:    #00ff88;
+    --green-dim:#00cc66;
+    --green-glow: rgba(0,255,136,0.15);
+    --red:      #ff3b5c;
+    --amber:    #ffaa00;
+    --blue:     #4488ff;
+    --text:     #c8d8c8;
+    --muted:    #3a4a3a;
+    --font:     'Share Tech Mono', monospace;
+    --display:  'Orbitron', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 16px 80px;
+    /* subtle scanlines */
+    background-image:
+      repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,255,136,0.012) 2px,
+        rgba(0,255,136,0.012) 4px
+      );
+  }
+
+  /* ── noise overlay ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  * { position: relative; z-index: 1; }
+
+  /* ── header ── */
+  .header {
+    width: 100%;
+    max-width: 560px;
+    margin-bottom: 32px;
+    text-align: left;
+  }
+
+  .sys-line {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--green-dim);
+    margin-bottom: 8px;
+    opacity: 0;
+    animation: fadeSlide 0.4s ease forwards;
+  }
+
+  h1 {
+    font-family: var(--display);
+    font-size: clamp(1.8rem, 5vw, 3rem);
+    font-weight: 900;
+    color: var(--green);
+    letter-spacing: 0.08em;
+    text-shadow: 0 0 30px rgba(0,255,136,0.4), 0 0 60px rgba(0,255,136,0.15);
+    opacity: 0;
+    animation: fadeSlide 0.4s 0.1s ease forwards;
+  }
+
+  .tagline {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.14em;
+    margin-top: 6px;
+    opacity: 0;
+    animation: fadeSlide 0.4s 0.2s ease forwards;
+  }
+
+  @keyframes fadeSlide {
+    from { opacity:0; transform: translateY(6px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+
+  /* ── card ── */
+  .card {
+    width: 100%;
+    max-width: 560px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 40px;
+    box-shadow:
+      0 0 0 1px rgba(0,255,136,0.05),
+      0 0 40px rgba(0,0,0,0.6),
+      inset 0 1px 0 rgba(0,255,136,0.06);
+    opacity: 0;
+    animation: fadeSlide 0.5s 0.3s ease forwards;
+  }
+
+  /* corner accents */
+  .card::before, .card::after {
+    content: '';
+    position: absolute;
+    width: 16px; height: 16px;
+    border-color: var(--green-dim);
+    border-style: solid;
+    opacity: 0.5;
+  }
+  .card::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+  .card::after  { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+
+  /* ── field ── */
+  .field {
+    margin-bottom: 24px;
+  }
+
+  .label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  label {
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--green-dim);
+  }
+
+  .optional-tag {
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+  }
+
+  .input-wrap { position: relative; }
+
+  input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 14px;
+    padding: 12px 16px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    letter-spacing: 0.04em;
+  }
+
+  input::placeholder { color: #2a3a2a; }
+
+  input:focus {
+    border-color: rgba(0,255,136,0.4);
+    background: #0a0e0a;
+    box-shadow: 0 0 0 3px rgba(0,255,136,0.06), inset 0 0 20px rgba(0,255,136,0.02);
+  }
+
+  input.valid {
+    border-color: rgba(0,255,136,0.5);
+    box-shadow: 0 0 0 2px rgba(0,255,136,0.06);
+  }
+  input.invalid {
+    border-color: rgba(255,59,92,0.5);
+    box-shadow: 0 0 0 2px rgba(255,59,92,0.06);
+  }
+
+  /* has right-side button */
+  input.has-toggle { padding-right: 64px; }
+
+  /* ── toggle button ── */
+  .btn-toggle {
+    position: absolute;
+    right: 0; top: 0; bottom: 0;
+    width: 56px;
+    background: none;
+    border: none;
+    border-left: 1px solid var(--border);
+    color: var(--muted);
+    font-family: var(--font);
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: color 0.15s, background 0.15s;
+  }
+  .btn-toggle:hover {
+    color: var(--green);
+    background: rgba(0,255,136,0.04);
+  }
+
+  /* ── inline message ── */
+  .msg {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    margin-top: 6px;
+    min-height: 14px;
+    transition: color 0.2s;
+  }
+  .msg::before { content: '> '; opacity: 0.5; }
+  .msg:empty::before { content: ''; }
+  .msg.ok  { color: var(--green-dim); }
+  .msg.err { color: var(--red); }
+  .msg.warn { color: var(--amber); }
+
+  /* ── strength meter ── */
+  .strength-wrap {
+    margin-top: 10px;
+    display: none;
+  }
+  .strength-track {
+    height: 2px;
+    background: var(--border);
+    margin-bottom: 6px;
+    position: relative;
+    overflow: hidden;
+  }
+  .strength-fill {
+    height: 100%;
+    width: 0%;
+    transition: width 0.35s cubic-bezier(.4,0,.2,1), background 0.35s;
+  }
+  .strength-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .strength-label {
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    transition: color 0.3s;
+  }
+  .strength-criteria {
+    display: flex;
+    gap: 6px;
+  }
+  .crit {
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    transition: color 0.2s;
+  }
+  .crit.met { color: var(--green-dim); }
+
+  /* ── divider ── */
+  .divider {
+    border: none;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 28px 0;
+  }
+
+  /* ── submit ── */
+  .btn-submit {
+    width: 100%;
+    padding: 15px;
+    background: transparent;
+    border: 1px solid var(--green);
+    color: var(--green);
+    font-family: var(--display);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s, box-shadow 0.2s, transform 0.1s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-submit::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--green);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.25s ease;
+    z-index: 0;
+  }
+
+  .btn-submit:hover::before { transform: scaleX(1); }
+  .btn-submit:hover { color: var(--bg); box-shadow: 0 0 30px rgba(0,255,136,0.2); }
+  .btn-submit span { position: relative; z-index: 1; }
+
+  .btn-submit:active { transform: scale(0.99); }
+  .btn-submit:disabled { opacity: 0.3; cursor: not-allowed; }
+  .btn-submit:disabled::before { display: none; }
+
+  /* ── toast ── */
+  .toast {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    background: var(--surface);
+    border: 1px solid var(--green);
+    color: var(--green);
+    font-family: var(--font);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    padding: 12px 20px;
+    box-shadow: 0 0 20px rgba(0,255,136,0.2);
+    opacity: 0;
+    transform: translateX(20px);
+    transition: opacity 0.3s, transform 0.3s;
+    pointer-events: none;
+    z-index: 999;
+  }
+  .toast.show { opacity: 1; transform: translateX(0); }
+  .toast.error {
+    border-color: var(--red);
+    color: var(--red);
+    box-shadow: 0 0 20px rgba(255,59,92,0.2);
+  }
+
+  /* ── log section ── */
+  .log-section {
+    width: 100%;
+    max-width: 560px;
+    margin-top: 36px;
+    opacity: 0;
+    animation: fadeSlide 0.5s 0.5s ease forwards;
+  }
+
+  .log-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+
+  .log-title {
+    font-family: var(--display);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    color: var(--green-dim);
+  }
+
+  .log-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .log-count {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+  }
+
+  .btn-clear {
+    font-family: var(--font);
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    background: none;
+    border: 1px solid var(--muted);
+    color: var(--muted);
+    padding: 4px 10px;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .btn-clear:hover { border-color: var(--red); color: var(--red); }
+
+  .log-empty {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    padding: 24px 0;
+    text-align: center;
+  }
+  .log-empty::before { content: '// '; }
+
+  .entry {
+    border: 1px solid var(--border);
+    background: rgba(0,255,136,0.012);
+    padding: 14px 18px;
+    margin-bottom: 8px;
+    font-size: 12px;
+    line-height: 1.8;
+    animation: entryIn 0.35s ease;
+    position: relative;
+  }
+  .entry::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 2px;
+    background: var(--green-dim);
+    opacity: 0.4;
+  }
+  @keyframes entryIn {
+    from { opacity:0; transform: translateX(-8px); }
+    to   { opacity:1; transform: translateX(0); }
+  }
+
+  .entry-name  { color: var(--green); font-size: 13px; letter-spacing: 0.06em; }
+  .entry-email { color: var(--blue); }
+  .entry-phone { color: var(--text); }
+  .entry-time  { color: var(--muted); font-size: 10px; letter-spacing: 0.08em; }
+  .entry-strength { font-size: 10px; letter-spacing: 0.1em; }
+
+  @media (max-width: 600px) {
+    .card { padding: 28px 22px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <p class="sys-line">SYS // USER_REGISTRATION_MODULE v2.7.1</p>
+  <h1>REGISTER</h1>
+  <p class="tagline">INITIALIZE NEW USER ACCOUNT — ALL FIELDS VALIDATED IN REAL-TIME</p>
+</header>
+
+<div class="card">
+  <form id="regForm" novalidate>
+
+    <!-- NAME -->
+    <div class="field" id="f-name">
+      <div class="label-row">
+        <label for="name">Full Name</label>
+      </div>
+      <div class="input-wrap">
+        <input type="text" id="name" placeholder="Ada Lovelace" autocomplete="name"/>
+      </div>
+      <p class="msg" id="name-msg"></p>
+    </div>
+
+    <!-- EMAIL -->
+    <div class="field" id="f-email">
+      <div class="label-row">
+        <label for="email">Email Address</label>
+      </div>
+      <div class="input-wrap">
+        <input type="email" id="email" placeholder="ada@example.com" autocomplete="email"/>
+      </div>
+      <p class="msg" id="email-msg"></p>
+    </div>
+
+    <!-- PHONE -->
+    <div class="field" id="f-phone">
+      <div class="label-row">
+        <label for="phone">Phone Number</label>
+        <span class="optional-tag">OPTIONAL</span>
+      </div>
+      <div class="input-wrap">
+        <input type="tel" id="phone" placeholder="+1 202 555 0147" autocomplete="tel"/>
+      </div>
+      <p class="msg" id="phone-msg"></p>
+    </div>
+
+    <!-- PASSWORD -->
+    <div class="field" id="f-password">
+      <div class="label-row">
+        <label for="password">Password</label>
+      </div>
+      <div class="input-wrap">
+        <input type="password" id="password" class="has-toggle" placeholder="Min. 8 characters" autocomplete="new-password"/>
+        <button type="button" class="btn-toggle" id="togglePw">SHOW</button>
+      </div>
+
+      <!-- strength meter -->
+      <div class="strength-wrap" id="strengthWrap">
+        <div class="strength-track">
+          <div class="strength-fill" id="strengthFill"></div>
+        </div>
+        <div class="strength-meta">
+          <span class="strength-label" id="strengthLabel">—</span>
+          <div class="strength-criteria">
+            <span class="crit" id="c-len" title="8+ characters">8+</span>
+            <span class="crit" id="c-case" title="Upper & lowercase">Aa</span>
+            <span class="crit" id="c-num" title="Number">0-9</span>
+            <span class="crit" id="c-sym" title="Symbol">!@#</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="msg" id="password-msg"></p>
+    </div>
+
+    <!-- CONFIRM -->
+    <div class="field" id="f-confirm">
+      <div class="label-row">
+        <label for="confirm">Confirm Password</label>
+      </div>
+      <div class="input-wrap">
+        <input type="password" id="confirm" class="has-toggle" placeholder="Repeat password" autocomplete="new-password"/>
+        <button type="button" class="btn-toggle" id="toggleConfirm">SHOW</button>
+      </div>
+      <p class="msg" id="confirm-msg"></p>
+    </div>
+
+    <hr class="divider"/>
+
+    <button type="submit" class="btn-submit" id="submitBtn">
+      <span>INITIALIZE ACCOUNT →</span>
+    </button>
+
+  </form>
+</div>
+
+<!-- SUBMISSIONS LOG -->
+<section class="log-section">
+  <div class="log-header">
+    <span class="log-title">SUBMISSION_LOG</span>
+    <div class="log-actions">
+      <span class="log-count" id="logCount">0 RECORDS</span>
+      <button class="btn-clear" id="clearBtn">PURGE</button>
+    </div>
+  </div>
+  <div id="logList"></div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ── utils ──────────────────────────────────── */
+const $  = id => document.getElementById(id);
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+function toast(msg, isError = false) {
+  const t = $('toast');
+  t.textContent = '> ' + msg;
+  t.className = 'toast show' + (isError ? ' error' : '');
+  clearTimeout(t._tid);
+  t._tid = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function setField(input, msgEl, state, text) {
+  // state: true=valid, false=invalid, null=neutral
+  input.className = input.className.replace(/\b(valid|invalid)\b/g, '').trim();
+  if (state === true)  input.classList.add('valid');
+  if (state === false) input.classList.add('invalid');
+  msgEl.textContent = text || '';
+  msgEl.className = 'msg' + (state === true ? ' ok' : state === false ? ' err' : '');
+}
+
+/* ── validators ─────────────────────────────── */
+const validate = {
+  name(v) {
+    if (!v.trim()) return [false, 'Name is required'];
+    if (v.trim().length < 2) return [false, 'Minimum 2 characters'];
+    if (!/^[a-zA-ZÀ-ÿ .'\-]+$/.test(v.trim())) return [false, 'Invalid characters in name'];
+    return [true, 'NAME ACCEPTED'];
+  },
+  email(v) {
+    if (!v.trim()) return [false, 'Email is required'];
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim())) return [false, 'Invalid email address'];
+    return [true, 'EMAIL ACCEPTED'];
+  },
+  phone(v) {
+    if (!v.trim()) return [null, ''];
+    const d = v.replace(/\D/g,'');
+    if (d.length < 7 || d.length > 15) return [false, 'Invalid phone number'];
+    return [true, 'PHONE ACCEPTED'];
+  },
+  password(v) {
+    if (!v) return [false, 'Password is required'];
+    if (v.length < 8) return [false, `${8 - v.length} more character${8-v.length===1?'':'s'} needed`];
+    return [true, ''];
+  },
+  confirm(v, pw) {
+    if (!v) return [false, 'Please confirm password'];
+    if (v !== pw) return [false, 'Passwords do not match'];
+    return [true, 'PASSWORDS MATCH'];
+  }
+};
+
+/* ── strength ───────────────────────────────── */
+const LEVELS = [
+  { pct:0,   color:'transparent', label:'—' },
+  { pct:20,  color:'#ff3b5c',     label:'WEAK' },
+  { pct:45,  color:'#ff7b00',     label:'FAIR' },
+  { pct:70,  color:'#ffaa00',     label:'GOOD' },
+  { pct:100, color:'#00ff88',     label:'STRONG' },
+];
+
+function getStrength(pw) {
+  if (!pw) return 0;
+  let s = 0;
+  if (pw.length >= 8)  s++;
+  if (pw.length >= 12) s++;
+  if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) s++;
+  if (/\d/.test(pw)) s++;
+  if (/[^A-Za-z0-9]/.test(pw)) s++;
+  return Math.min(4, Math.ceil(s / 1.25));
+}
+
+function updateStrength(pw) {
+  const wrap = $('strengthWrap');
+  if (!pw) { wrap.style.display='none'; return; }
+  wrap.style.display='block';
+
+  const lvl = getStrength(pw);
+  const {pct, color, label} = LEVELS[lvl];
+  $('strengthFill').style.width    = pct + '%';
+  $('strengthFill').style.background = color;
+  $('strengthLabel').textContent   = label;
+  $('strengthLabel').style.color   = color;
+
+  // criteria pips
+  $('c-len').className  = 'crit' + (pw.length >= 8 ? ' met' : '');
+  $('c-case').className = 'crit' + (/[A-Z]/.test(pw) && /[a-z]/.test(pw) ? ' met' : '');
+  $('c-num').className  = 'crit' + (/\d/.test(pw) ? ' met' : '');
+  $('c-sym').className  = 'crit' + (/[^A-Za-z0-9]/.test(pw) ? ' met' : '');
+
+  return lvl;
+}
+
+/* ── live listeners ─────────────────────────── */
+function wire(inputId, msgId, rule, ...extra) {
+  const el  = $(inputId);
+  const msg = $(msgId);
+  el.addEventListener('input', () => {
+    const extras = extra.map(fn => fn());
+    const [ok, text] = rule(el.value, ...extras);
+    setField(el, msg, ok, text);
+  });
+}
+
+wire('name',  'name-msg',  validate.name);
+wire('email', 'email-msg', validate.email);
+wire('phone', 'phone-msg', validate.phone);
+
+$('password').addEventListener('input', () => {
+  const pw = $('password').value;
+  updateStrength(pw);
+  const [ok, text] = validate.password(pw);
+  setField($('password'), $('password-msg'), ok, text);
+  if ($('confirm').value) {
+    const [cok, ctxt] = validate.confirm($('confirm').value, pw);
+    setField($('confirm'), $('confirm-msg'), cok, ctxt);
+  }
+});
+
+$('confirm').addEventListener('input', () => {
+  const [ok, text] = validate.confirm($('confirm').value, $('password').value);
+  setField($('confirm'), $('confirm-msg'), ok, text);
+});
+
+/* ── show/hide toggle ───────────────────────── */
+function makeToggle(btnId, inputId) {
+  $(btnId).addEventListener('click', () => {
+    const el = $(inputId);
+    const isText = el.type === 'text';
+    el.type = isText ? 'password' : 'text';
+    $(btnId).textContent = isText ? 'SHOW' : 'HIDE';
+  });
+}
+makeToggle('togglePw',      'password');
+makeToggle('toggleConfirm', 'confirm');
+
+/* ── submit ─────────────────────────────────── */
+$('regForm').addEventListener('submit', e => {
+  e.preventDefault();
+
+  const pw = $('password').value;
+  const fields = [
+    ['name',     'name-msg',     validate.name($('name').value)],
+    ['email',    'email-msg',    validate.email($('email').value)],
+    ['phone',    'phone-msg',    validate.phone($('phone').value)],
+    ['password', 'password-msg', validate.password(pw)],
+    ['confirm',  'confirm-msg',  validate.confirm($('confirm').value, pw)],
+  ];
+
+  let allOk = true;
+  fields.forEach(([id, mid, [ok, text]]) => {
+    setField($(id), $(mid), ok, text);
+    if (ok === false) allOk = false;
+  });
+
+  if (!allOk) {
+    const bad = document.querySelector('input.invalid');
+    if (bad) bad.scrollIntoView({ behavior:'smooth', block:'center' });
+    toast('VALIDATION FAILED — REVIEW FIELDS', true);
+    return;
+  }
+
+  const record = {
+    name:      $('name').value.trim(),
+    email:     $('email').value.trim(),
+    phone:     $('phone').value.trim() || null,
+    strength:  getStrength(pw),
+    ts:        new Date().toISOString(),
+  };
+
+  try {
+    const arr = JSON.parse(localStorage.getItem('submissions') || '[]');
+    arr.push(record);
+    localStorage.setItem('submissions', JSON.stringify(arr));
+  } catch(err) {
+    toast('STORAGE ERROR: ' + err.message, true);
+    return;
+  }
+
+  toast('ACCOUNT INITIALIZED — RECORD SAVED');
+  renderLog();
+  resetForm();
+});
+
+function resetForm() {
+  $('regForm').reset();
+  ['name','email','phone','password','confirm'].forEach(id => {
+    const el = $(id);
+    el.className = el.className.replace(/\b(valid|invalid)\b/g,'').trim();
+    el.type = (id==='password'||id==='confirm') ? 'password' : el.type;
+  });
+  ['name-msg','email-msg','phone-msg','password-msg','confirm-msg'].forEach(id => {
+    $(id).textContent = '';
+    $(id).className = 'msg';
+  });
+  $('strengthWrap').style.display = 'none';
+  $('togglePw').textContent = $('toggleConfirm').textContent = 'SHOW';
+}
+
+/* ── log ─────────────────────────────────────── */
+const S_COLORS = ['','#ff3b5c','#ff7b00','#ffaa00','#00ff88'];
+const S_NAMES  = ['','WEAK','FAIR','GOOD','STRONG'];
+
+function renderLog() {
+  let data;
+  try { data = JSON.parse(localStorage.getItem('submissions') || '[]'); }
+  catch { data = []; }
+
+  const list = $('logList');
+  $('logCount').textContent = data.length + ' RECORD' + (data.length!==1?'S':'');
+
+  if (!data.length) {
+    list.innerHTML = '<p class="log-empty">NO SUBMISSIONS IN BUFFER</p>';
+    return;
+  }
+
+  list.innerHTML = [...data].reverse().map((r,i) => {
+    const d   = new Date(r.ts);
+    const fmt = d.toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'});
+    const sc  = S_COLORS[r.strength] || '#888';
+    const sl  = S_NAMES[r.strength]  || '—';
+    return `<div class="entry">
+      <div class="entry-name">${esc(r.name)}</div>
+      <div class="entry-email">${esc(r.email)}</div>
+      ${r.phone ? `<div class="entry-phone">${esc(r.phone)}</div>` : ''}
+      <div class="entry-strength" style="color:${sc}">PW_STRENGTH: ${sl}</div>
+      <div class="entry-time">${fmt}</div>
+    </div>`;
+  }).join('');
+}
+
+$('clearBtn').addEventListener('click', () => {
+  try {
+    const arr = JSON.parse(localStorage.getItem('submissions') || '[]');
+    if (!arr.length) return;
+    localStorage.removeItem('submissions');
+    renderLog();
+    toast('BUFFER PURGED');
+  } catch(e) { toast('ERROR: ' + e.message, true); }
+});
+
+renderLog();
+</script>
+</body>
+</html>
